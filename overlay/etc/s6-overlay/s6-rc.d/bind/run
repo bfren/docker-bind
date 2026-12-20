@@ -1,0 +1,19 @@
+#!/usr/bin/nu
+
+use bf
+use bf-s6
+bf env load
+
+# Start BIND as the named user
+def main [
+    name: string    # The service name, passed by s6-supervise
+] {
+    # set executable name - used to make log output more useful
+    bf env x_set --override run $name
+
+    # flags:
+    #   -g  run in the foreground (allows S6 to supervise the service) and write the log to stderr
+    # s6-setuidgid and not 'named -u', so that BIND never has root's permissions - both use the groups in /etc/group
+    bf write "Starting BIND."
+    bf-s6 svc launch s6-setuidgid named named -g
+}

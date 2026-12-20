@@ -1,0 +1,25 @@
+#!/usr/bin/nu
+
+use bf
+
+# Setup and install BIND
+def main [] {
+    # get BIND version and install - the package adds the named user
+    cd /tmp
+    let version = bf fs read BIND_BUILD
+    bf write $"Installing BIND v($version)."
+    bf pkg install [$"bind=($version)" $"bind-tools=($version)"]
+
+    # save BIND version to build log
+    bf build add BIND $version
+
+    # named is only a member of group 1000, and not user 1000 like the other images' users: an app running as 1000 can
+    # then share its zone files and keys with BIND, without BIND being able to change all of the app's files
+    bf write "Adding named to group 1000."
+    { ^addgroup -g 1000 www } | bf handle
+    { ^addgroup named www } | bf handle
+
+    # installing the package makes an rndc key, which would be the same for everyone who uses the image
+    bf write "Removing default rndc key."
+    rm --force /etc/bind/rndc.key
+}

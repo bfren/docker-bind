@@ -1,0 +1,11 @@
+services:
+  bind:
+    image: quay.io/bfren/bind:1.0
+    restart: unless-stopped
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+    volumes:
+      - ./named.conf:/etc/bind/named.conf:ro
+      - ./zones:/etc/bind/zones:ro
+      - ./v/bind:/var/lib/bind

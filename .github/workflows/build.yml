@@ -1,0 +1,40 @@
+name: publish
+
+on:
+  push:
+    branches: ['**']
+    tags-ignore: ['**']
+  release:
+    types: [published]
+  workflow_dispatch:
+
+# one run per branch at a time - a newer push cancels the older run, so it cannot finish last and overwrite the
+# newer images
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: bfren/docker/.github/workflows/build.yml@main
+    with:
+      image: bind
+      platforms: |
+        linux/amd64
+        linux/arm/v7
+        linux/arm64
+      smoke-test: ./smoke.sh
+      tags: |
+        latest
+        ${VERSION_MAJOR}
+        ${VERSION_MINOR}
+        ${VERSION}
+        bind${BIND_MAJOR}
+        bind${BIND_MAJOR}-${VERSION}
+        bind${BIND_MINOR}
+        bind${BIND_MINOR}-${VERSION}
+        bind${BIND_REVISION}
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+      QUAY_TOKEN: ${{ secrets.QUAY_TOKEN }}

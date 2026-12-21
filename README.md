@@ -80,10 +80,10 @@ Images are published to Docker Hub (`bfren/bind`) and Quay.io (`quay.io/bfren/bi
 | `latest`                           |                  | You always want the newest image           |
 | `MAJOR`                            | `1`              | You want updates, but not breaking changes |
 | `MINOR`                            | `1.0`            | You want fixes only - **recommended**      |
-| `VERSION`                          | `1.0.0`          | You want to pin this image exactly         |
+| `VERSION`                          | `1.0.1`          | You want to pin this image exactly         |
 | `bindX`, `bindX.Y`                 | `bind9.20`       | You want a BIND version                    |
 | `bindX.Y.Z`                        | `bind9.20.30`    | You want an exact BIND release             |
-| `bindX-VERSION`, `bindX.Y-VERSION` | `bind9.20-1.0.0` | You want to pin both                       |
+| `bindX-VERSION`, `bindX.Y-VERSION` | `bind9.20-1.0.1` | You want to pin both                       |
 
 A new `MAJOR` version means a breaking change. Before moving to one, read the [changelog](CHANGELOG.md), where each breaking change is marked **Breaking**.
 

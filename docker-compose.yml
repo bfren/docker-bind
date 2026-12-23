@@ -1,6 +1,6 @@
 services:
   bind:
-    image: quay.io/bfren/bind:1.0
+    image: quay.io/bfren/bind:1.1
     restart: unless-stopped
     ports:
       - "53:53/tcp"

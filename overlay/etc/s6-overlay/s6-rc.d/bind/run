@@ -11,9 +11,27 @@ def main [
     # set executable name - used to make log output more useful
     bf env x_set --override run $name
 
-    # flags:
-    #   -g  run in the foreground (allows S6 to supervise the service) and write the log to stderr
+    # flags (both run in the foreground, which allows S6 to supervise the service):
+    #   -f  follow the logging section in named.conf
+    #   -g  write the whole log to stderr, ignoring any logging section
+    # -f is only for a named.conf with a logging section, because without one BIND logs to syslog, which the image
+    # doesn't have - and 'named -L' can't replace -g, because it refuses to log to anything but a regular file
+    let flag = if (has_logging) { "-f" } else { "-g" }
+
+    # with -f, everything before BIND applies the logging section goes to syslog and is lost, including the reason if it
+    # doesn't start (e.g. a log file's folder is missing) - so say where to look
+    if $flag == "-f" {
+        bf write "Using the logging section in named.conf. If BIND stops without a reason, see Troubleshooting in the README."
+    }
+
     # s6-setuidgid and not 'named -u', so that BIND never has root's permissions - both use the groups in /etc/group
     bf write "Starting BIND."
-    bf-s6 svc launch s6-setuidgid named named -g
+    bf-s6 svc launch s6-setuidgid named named $flag
+}
+
+# Returns true if named.conf, or a file it includes, has a logging section. named-checkconf prints the configuration
+# without comments and with included files merged in. If it is invalid nothing is printed, so BIND starts with -g and
+# the reason is in the container's log.
+def has_logging []: nothing -> bool {
+    { ^s6-setuidgid named named-checkconf -p } | bf handle --ignore-error | $in =~ '(?m)^logging \{'
 }
